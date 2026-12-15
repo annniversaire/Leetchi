@@ -36,6 +36,22 @@
     max-height: 135px;
   }
 }
+
+/* Fenêtre humoristique "Afficher la suite" */
+.more-trigger { appearance:none; border:0; padding:0; margin:0; background:transparent; color:inherit; font:inherit; font-weight:800; text-align:left; cursor:pointer; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:4px; }
+.more-trigger:hover { opacity:.78; }
+.more-trigger:focus-visible { outline:3px solid #f6a623; outline-offset:4px; border-radius:4px; }
+.more-modal { position:fixed; inset:0; z-index:9999; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(20,20,30,.68); }
+.more-modal.show { display:flex; }
+.more-modal-card { width:min(440px,100%); padding:30px 26px; border-radius:20px; background:#fff; color:#292929; text-align:center; box-shadow:0 18px 60px rgba(0,0,0,.3); animation:morePop .22s ease-out; }
+.more-modal-emoji { font-size:42px; margin-bottom:10px; }
+.more-modal-card h2 { margin:0 0 12px; font-size:23px; }
+.more-modal-card p { margin:0 0 22px; line-height:1.55; }
+.more-modal-close { border:0; border-radius:999px; padding:12px 20px; background:#f6a623; color:#242424; font:inherit; font-weight:800; cursor:pointer; }
+.more-modal-close:hover { filter:brightness(.96); }
+@keyframes morePop { from { opacity:0; transform:translateY(10px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media (prefers-reduced-motion:reduce) { .more-modal-card { animation:none; } }
+
 </style>
 </head>
 <body>
@@ -77,7 +93,13 @@ Pour que ton sourire continue d’illuminer nos journées, même dans les heures
 </div></div>
 
 <div class="person"><div class="pic">🧙</div><div class="pinfo"><div class="pname">L'opportuniste</div><div class="comment">Joyeux anniversaire Fouleymata. Je participe uniquement pour ne plus être relancé sur mes tickets Azure en retard 😊</div></div><div class="amount">25 €</div></div>
-<div class="person"><div class="pic">€</div><div class="pinfo"><div class="pname">Afficher la suite ...</div><div class="comment">...</div></div><div class="amount">-- €</div></div>
+<div class="person more-person">
+  <div class="pic">👀</div>
+  <div class="pinfo">
+    <button type="button" class="more-trigger" id="moreTrigger">Afficher la suite ...</button>
+    <div class="comment">Il paraît qu'il y aurait encore quelque chose à découvrir… 🤫</div>
+  </div>
+</div>
 </div>
 <div class="divider"></div>
 </div>
@@ -91,6 +113,14 @@ Pour que ton sourire continue d’illuminer nos journées, même dans les heures
 </aside>
 </div>
 </main>
+<div class="more-modal" id="moreModal" role="dialog" aria-modal="true" aria-labelledby="moreModalTitle">
+  <div class="more-modal-card">
+    <div class="more-modal-emoji">🛑😂</div>
+    <h2 id="moreModalTitle">Eh oh, Fouley !</h2>
+    <p>Notre imagination a atteint ses limites… mais visiblement pas ta curiosité !<br><br>Arrête de cliquer, il n'y a plus rien à découvrir, va dépenser ta cagnotte d'Azure-Bons ! 🍫🤣</p>
+    <button type="button" class="more-modal-close" id="closeMoreModal">Fermer avant la prochaine relance Azure 😂</button>
+  </div>
+</div>
 <div class="reveal" id="reveal" role="dialog" aria-modal="true" aria-label="Surprise anniversaire">
  <div class="revealCard">
   <div id="loadingPart"><div class="bigemoji">🎁</div><div class="loading">Ouverture de ta cagnotte en cours…</div><div class="spinner"></div><p>Vérification des contributions, comptage des bougies et contrôle du niveau de blancheur des dents…</p></div>
@@ -108,6 +138,16 @@ Pour que ton sourire continue d’illuminer nos journées, même dans les heures
  </div>
 </div>
 <script>
+const moreTrigger = document.getElementById('moreTrigger');
+const moreModal = document.getElementById('moreModal');
+const closeMoreModal = document.getElementById('closeMoreModal');
+function openMoreModal() { moreModal.classList.add('show'); closeMoreModal.focus(); }
+function hideMoreModal() { moreModal.classList.remove('show'); moreTrigger.focus(); }
+moreTrigger.addEventListener('click', openMoreModal);
+closeMoreModal.addEventListener('click', hideMoreModal);
+moreModal.addEventListener('click', event => { if (event.target === moreModal) hideMoreModal(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && moreModal.classList.contains('show')) hideMoreModal(); });
+
 const btn=document.getElementById('viewBtn'), reveal=document.getElementById('reveal');
 btn.addEventListener('click',()=>{
  reveal.classList.add('show');
